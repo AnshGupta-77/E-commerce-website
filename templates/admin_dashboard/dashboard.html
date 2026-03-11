@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Ansh Traders{% endblock %}
+
+{% block content %}
+<!-- Admin Header -->
+<section class="py-4" style="background-color: #111;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2 class="text-white mb-0">Admin Dashboard</h2>
+                <p class="text-white-50 mb-0">Welcome back, {{ user.first_name|default:user.username }}</p>
+            </div>
+            <!-- <div class="col-md-6 text-md-end"> -->
+                <!-- <a href="/admin/" class="btn btn-outline-light btn-sm me-2">Django Admin</a>
+                <a href="{% url 'home' %}" class="btn btn-light btn-sm">View Site</a> -->
+            <!-- </div> -->
+        </div>
+    </div>
+</section>
+
+<!-- Quick Stats -->
+<section class="py-4" style="background-color: #F1F1F0;">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="card h-100 border-0">
+                    <div class="card-body text-center">
+                        <i class="bi bi-cart-check fs-1 mb-2" style="color: #8C907E;"></i>
+                        <h4 class="mb-1">{{ total_orders }}</h4>
+                        <p class="small text-muted mb-0">Total Orders</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100 border-0">
+                    <div class="card-body text-center">
+                        <i class="bi bi-box-seam fs-1 mb-2" style="color: #8C907E;"></i>
+                        <h4 class="mb-1">{{ total_products }}</h4>
+                        <p class="small text-muted mb-0">Products</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100 border-0">
+                    <div class="card-body text-center">
+                        <i class="bi bi-people fs-1 mb-2" style="color: #8C907E;"></i>
+                        <h4 class="mb-1">{{ total_users }}</h4>
+                        <p class="small text-muted mb-0">Customers</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100 border-0">
+                    <div class="card-body text-center">
+                        <i class="bi bi-currency-rupee fs-1 mb-2" style="color: #8C907E;"></i>
+                        <h4 class="mb-1">₹{{ total_revenue|floatformat:0 }}</h4>
+                        <p class="small text-muted mb-0">Revenue</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Order Status & Weekly Stats -->
+<section class="py-4">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 h-100">
+                    <div class="card-header bg-white border-0">
+                        <h5 class="mb-0">Order Status Overview</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-6 col-md-3">
+                                <div class="text-center p-3" style="background-color: #fff3cd;">
+                                    <h4 class="mb-1">{{ pending_orders }}</h4>
+                                    <p class="small mb-0">Pending</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="text-center p-3" style="background-color: #d1ecf1;">
+                                    <h4 class="mb-1">{{ confirmed_orders }}</h4>
+                                    <p class="small mb-0">Confirmed</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="text-center p-3" style="background-color: #d4edda;">
+                                    <h4 class="mb-1">{{ shipped_orders }}</h4>
+                                    <p class="small mb-0">Shipped</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="text-center p-3" style="background-color: #d1edff;">
+                                    <h4 class="mb-1">{{ delivered_orders }}</h4>
+                                    <p class="small mb-0">Delivered</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 h-100" style="background-color: #8C907E;">
+                    <div class="card-body text-white">
+                        <h6 class="text-uppercase" style="letter-spacing: 1px;">This Week</h6>
+                        <h3 class="mb-3">₹{{ weekly_revenue|floatformat:0 }}</h3>
+                        <p class="mb-0">{{ weekly_orders }} orders received this week</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Orders -->
+<section class="py-4">
+    <div class="container">
+        <div class="card border-0">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Recent Orders</h5>
+                <a href="{% url 'admin_orders' %}" class="btn btn-sm btn-outline-dark">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Date</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td><strong>{{ order.order_number }}</strong></td>
+                                <td>{{ order.user.get_full_name|default:order.user.username }}</td>
+                                <td>{{ order.created_at|date:"M d, Y" }}</td>
+                                <td>₹{{ order.total_price }}</td>
+                                <td>
+                                    <span class="order-status status-{{ order.status }}">
+                                        {{ order.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'admin_orders' %}" class="btn btn-sm btn-outline-dark">Manage</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center">No orders yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Low Stock Products -->
+{% if low_stock_products %}
+<section class="py-4">
+    <div class="container">
+        <div class="card border-0">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Low Stock Alert</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Current Stock</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in low_stock_products %}
+                            <tr>
+                                <td>{{ product.name }}</td>
+                                <td>{{ product.category.name }}</td>
+                                <td>
+                                    <span class="badge bg-danger">{{ product.stock }} {{ product.get_unit_type_display }}</span>
+                                </td>
+                                <td>
+                                    <a href="/admin/products/product/{{ product.id }}/change/" class="btn btn-sm btn-outline-dark">Update Stock</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Quick Actions -->
+<section class="py-4 mb-5">
+    <div class="container">
+        <h5 class="mb-4">Quick Actions</h5>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <a href="/admin/products/product/add/" class="card border-0 h-100 text-decoration-none text-dark">
+                    <div class="card-body text-center">
+                        <i class="bi bi-plus-circle fs-1 mb-3" style="color: #8C907E;"></i>
+                        <h6>Add New Product</h6>
+                        <p class="small text-muted mb-0">Create a new product listing</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'admin_orders' %}" class="card border-0 h-100 text-decoration-none text-dark">
+                    <div class="card-body text-center">
+                        <i class="bi bi-list-check fs-1 mb-3" style="color: #8C907E;"></i>
+                        <h6>Manage Orders</h6>
+                        <p class="small text-muted mb-0">View and update order status</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'admin_users' %}" class="card border-0 h-100 text-decoration-none text-dark">
+                    <div class="card-body text-center">
+                        <i class="bi bi-people fs-1 mb-3" style="color: #8C907E;"></i>
+                        <h6>View Customers</h6>
+                        <p class="small text-muted mb-0">Manage customer accounts</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'admin_site_settings' %}" class="card border-0 h-100 text-decoration-none text-dark">
+                    <div class="card-body text-center">
+                        <i class="bi bi-gear fs-1 mb-3" style="color: #8C907E;"></i>
+                        <h6>Site Settings</h6>
+                        <p class="small text-muted mb-0">Banner & background images</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

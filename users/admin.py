@@ -1,0 +1,1 @@
+"""Users app admin configuration."""

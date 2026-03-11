@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Products - Admin{% endblock %}
+
+{% block content %}
+<!-- Admin Header -->
+<section class="py-4" style="background-color: #111;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2 class="text-white mb-0">Manage Products</h2>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-light btn-sm me-2">Back to Dashboard</a>
+                <a href="/admin/products/product/add/" class="btn btn-light btn-sm">Add Product</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Products Filter -->
+<section class="py-4" style="background-color: #F1F1F0;">
+    <div class="container">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-6">
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{% url 'admin_products' %}" class="btn btn-sm btn-dark">All</a>
+                    {% for category in categories %}
+                    <a href="{% url 'admin_products %}?category={{ category.slug }}" class="btn btn-sm btn-outline-dark">{{ category.name }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <div class="d-flex gap-2 justify-content-md-end">
+                    <a href="{% url 'admin_products' %}?status=active" class="btn btn-sm btn-outline-success">Active</a>
+                    <a href="{% url 'admin_products' %}?status=inactive" class="btn btn-sm btn-outline-secondary">Inactive</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Products Table -->
+<section class="py-4">
+    <div class="container">
+        <div class="card border-0">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in products %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if product.image %}
+                                        <img src="{{ product.image.url }}" alt="" class="me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                        {% else %}
+                                        <div class="me-3 bg-light d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                            <i class="bi bi-box" style="color: #8C907E;"></i>
+                                        </div>
+                                        {% endif %}
+                                        <div>
+                                            <strong>{{ product.name }}</strong>
+                                            <br><small class="text-muted">{{ product.get_unit_type_display }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ product.category.name }}</td>
+                                <td>₹{{ product.price }}</td>
+                                <td>
+                                    {% if product.stock <= 10 %}
+                                    <span class="badge bg-danger">{{ product.stock }}</span>
+                                    {% else %}
+                                    <span class="badge bg-success">{{ product.stock }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge {% if product.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                        {% if product.is_active %}Active{% else %}Inactive{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <a href="/admin/products/product/{{ product.id }}/change/" class="btn btn-sm btn-outline-dark">Edit</a>
+                                        <form method="post" action="{% url 'toggle_product_status' product.id %}" style="display: inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm {% if product.is_active %}btn-outline-secondary{% else %}btn-outline-success{% endif %}">
+                                                {% if product.is_active %}Deactivate{% else %}Activate{% endif %}
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4">No products found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

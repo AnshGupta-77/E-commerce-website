@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Site Settings - Admin{% endblock %}
+
+{% block content %}
+<!-- Admin Header -->
+<section class="py-4" style="background-color: #111;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2 class="text-white mb-0">Site Settings</h2>
+                <p class="text-white-50 mb-0">Manage homepage banner and background images</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-light btn-sm">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Settings Form -->
+<section class="py-4">
+    <div class="container">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <!-- Banner Text -->
+            <div class="card border-0 mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Banner Text</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="banner_title" class="form-label">Banner Title</label>
+                        <input type="text" class="form-control" id="banner_title" name="banner_title" 
+                               value="{{ settings.banner_title }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="banner_subtitle" class="form-label">Banner Subtitle</label>
+                        <textarea class="form-control" id="banner_subtitle" name="banner_subtitle" rows="2">{{ settings.banner_subtitle }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Banner Media -->
+            <div class="card border-0 mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Banner Media</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="banner_image" class="form-label">Banner Image</label>
+                                <input type="file" class="form-control" id="banner_image" name="banner_image" accept="image/*">
+                                {% if settings.banner_image %}
+                                <div class="mt-2">
+                                    <img src="{{ settings.banner_image.url }}" alt="Current banner" class="img-fluid rounded" style="max-height: 150px;">
+                                    <p class="small text-muted mt-1">Current: {{ settings.banner_image.name }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="banner_video" class="form-label">Banner Video</label>
+                                <input type="file" class="form-control" id="banner_video" name="banner_video" accept="video/*">
+                                {% if settings.banner_video %}
+                                <div class="mt-2">
+                                    <video controls class="img-fluid rounded" style="max-height: 150px;">
+                                        <source src="{{ settings.banner_video.url }}" type="video/mp4">
+                                    </video>
+                                    <p class="small text-muted mt-1">Current: {{ settings.banner_video.name }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" id="show_video" name="show_video" 
+                               {% if settings.show_video %}checked{% endif %}>
+                        <label class="form-check-label" for="show_video">
+                            Show video instead of image on homepage
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Background Image -->
+            <div class="card border-0 mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Background Image</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="background_image" class="form-label">Background Image</label>
+                        <input type="file" class="form-control" id="background_image" name="background_image" accept="image/*">
+                        {% if settings.background_image %}
+                        <div class="mt-2">
+                            <img src="{{ settings.background_image.url }}" alt="Current background" class="img-fluid rounded" style="max-height: 150px;">
+                            <p class="small text-muted mt-1">Current: {{ settings.background_image.name }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status -->
+            <div class="card border-0 mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="is_active" name="is_active" 
+                               {% if settings.is_active %}checked{% endif %}>
+                        <label class="form-check-label" for="is_active">
+                            Settings Active (use these settings on homepage)
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <button type="submit" class="btn btn-dark btn-lg">Save Settings</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

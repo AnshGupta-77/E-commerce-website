@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment - Ansh Traders{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header bg-white text-center">
+                        <h4 class="mb-0"><i class="fas fa-credit-card me-2"></i>Complete Payment</h4>
+                    </div>
+                    <div class="card-body text-center p-5">
+                        <div class="mb-4">
+                            <i class="fas fa-shield-alt fa-3x text-success mb-3"></i>
+                            <h5>Secure Payment</h5>
+                            <p class="text-muted">Your payment is secured by Razorpay</p>
+                        </div>
+                        
+                        <div class="alert alert-info mb-4">
+                            <h6 class="mb-2">Order #{{ order.order_number }}</h6>
+                            <p class="mb-2">Amount to Pay:</p>
+                            <h3 class="text-primary mb-0">₹{{ order.total_price }}</h3>
+                        </div>
+                        
+                        <button id="pay-btn" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-lock me-2"></i>Pay Now
+                        </button>
+                        
+                        <div class="mt-4">
+                            <img src="https://razorpay.com/assets/razorpay-logo.svg" alt="Razorpay" style="height: 30px; opacity: 0.6;">
+                            <p class="small text-muted mt-2">We accept UPI, Credit/Debit Cards, Net Banking & Wallets</p>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <a href="{% url 'checkout' %}" class="text-decoration-none small">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Checkout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% block extra_js %}
+<!-- Razorpay Checkout JS -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    const options = {
+        key: "{{ razorpay_key_id }}",
+        amount: "{{ amount }}",
+        currency: "{{ currency }}",
+        name: "Ansh Traders",
+        description: "Order #{{ order.order_number }}",
+        order_id: "{{ razorpay_order_id }}",
+        handler: function (response) {
+            // Send payment details to server for verification
+            fetch("{% url 'payment_verify' %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": "{{ csrf_token }}"
+                },
+                body: JSON.stringify({
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_signature: response.razorpay_signature,
+                    order_id: "{{ order.id }}"
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = data.redirect_url;
+                } else {
+                    alert("Payment verification failed. Please try again.");
+                    window.location.href = "{% url 'payment_failed' order.id %}";
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("An error occurred. Please try again.");
+            });
+        },
+        prefill: {
+            name: "{{ order.full_name }}",
+            email: "{{ order.email }}",
+            contact: "{{ order.phone }}"
+        },
+        notes: {
+            order_id: "{{ order.id }}",
+            order_number: "{{ order.order_number }}"
+        },
+        theme: {
+            color: "#e74c3c"
+        },
+        modal: {
+            ondismiss: function() {
+                console.log("Payment modal closed");
+            }
+        }
+    };
+
+    const rzp = new Razorpay(options);
+
+    document.getElementById('pay-btn').onclick = function(e) {
+        rzp.open();
+        e.preventDefault();
+    };
+</script>
+{% endblock %}
+{% endblock %}

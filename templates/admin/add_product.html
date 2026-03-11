@@ -1,0 +1,108 @@
+{% extends "admin/admin_base.html" %}
+{% load static %}
+
+{% block title %}Add Product{% endblock %}
+{% block page_title %}Add New Product{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="chart-card">
+            <h5 class="mb-4"><i class="bi bi-plus-circle me-2"></i>Product Information</h5>
+            
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="row g-3">
+                    <!-- Product Name -->
+                    <div class="col-md-6">
+                        <label for="name" class="form-label">Product Name *</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    
+                    <!-- Category -->
+                    <div class="col-md-6">
+                        <label for="category" class="form-label">Category *</label>
+                        <select class="form-select" id="category" name="category" required>
+                            <option value="">Select Category</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}">{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Price -->
+                    <div class="col-md-4">
+                        <label for="price" class="form-label">Price (₹) *</label>
+                        <input type="number" class="form-control" id="price" name="price" step="0.01" min="0" required>
+                    </div>
+                    
+                    <!-- Stock -->
+                    <div class="col-md-4">
+                        <label for="stock" class="form-label">Stock Quantity *</label>
+                        <input type="number" class="form-control" id="stock" name="stock" min="0" required>
+                    </div>
+                    
+                    <!-- Min Quantity -->
+                    <div class="col-md-4">
+                        <label for="min_quantity" class="form-label">Min Order Qty</label>
+                        <input type="number" class="form-control" id="min_quantity" name="min_quantity" min="1" value="1">
+                    </div>
+                    
+                    <!-- Unit Type -->
+                    <div class="col-md-6">
+                        <label for="unit_type" class="form-label">Unit Type *</label>
+                        <select class="form-select" id="unit_type" name="unit_type" required>
+                            {% for value, label in unit_choices %}
+                            <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Status Toggles -->
+                    <div class="col-md-6">
+                        <label class="form-label d-block">Status</label>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="is_active" name="is_active" checked>
+                            <label class="form-check-label" for="is_active">Active</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="is_featured" name="is_featured">
+                            <label class="form-check-label" for="is_featured">Featured</label>
+                        </div>
+                    </div>
+                    
+                    <!-- Description -->
+                    <div class="col-12">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="4"></textarea>
+                    </div>
+                    
+                    <!-- Product Image -->
+                    <div class="col-md-6">
+                        <label for="image" class="form-label">Product Image</label>
+                        <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                        <div class="form-text">Recommended size: 800x800 pixels</div>
+                    </div>
+                    
+                    <!-- Product Video -->
+                    <div class="col-md-6">
+                        <label for="video" class="form-label">Product Video</label>
+                        <input type="file" class="form-control" id="video" name="video" accept="video/*">
+                        <div class="form-text">Optional: MP4, WebM, or OGG format</div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-2"></i>Create Product
+                    </button>
+                    <a href="{% url 'admin_products_analytics' %}" class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

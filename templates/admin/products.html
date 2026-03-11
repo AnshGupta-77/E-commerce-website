@@ -1,0 +1,183 @@
+{% extends "admin/admin_base.html" %}
+{% load static %}
+
+{% block title %}Products Management{% endblock %}
+{% block page_title %}Products & Inventory{% endblock %}
+
+{% block content %}
+<!-- Action Bar -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{% url 'admin_add_product' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-2"></i>Add New Product
+        </a>
+    </div>
+    <div class="d-flex gap-2">
+        <span class="badge bg-success">{{ stock_status.0.count }} In Stock</span>
+        <span class="badge bg-warning">{{ stock_status.1.count }} Low Stock</span>
+        <span class="badge bg-danger">{{ stock_status.2.count }} Out of Stock</span>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="chart-card">
+            <h5><i class="bi bi-pie-chart me-2"></i>Products by Category</h5>
+            <canvas id="categoryChart" height="200"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="chart-card">
+            <h5><i class="bi bi-trophy me-2"></i>Most Ordered Products</h5>
+            <canvas id="mostOrderedChart" height="200"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Low Stock Alert -->
+{% if low_stock_products %}
+<div class="table-card mb-4">
+    <h5 class="text-warning"><i class="bi bi-exclamation-triangle me-2"></i>Low Stock Alert</h5>
+    <div class="table-responsive">
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Current Stock</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in low_stock_products %}
+                <tr>
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.category.name }}</td>
+                    <td><span class="badge bg-warning">{{ product.stock }} {{ product.get_unit_type_display }}</span></td>
+                    <td>
+                        <a href="/admin/products/product/{{ product.id }}/change/" class="btn btn-sm btn-outline-primary">Restock</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- All Products Table -->
+<div class="table-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5><i class="bi bi-box-seam me-2"></i>All Products</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Featured</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="" class="rounded" style="width: 50px; height: 50px; object-fit: cover; margin-right: 10px;">
+                            {% else %}
+                            <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; margin-right: 10px;">
+                                <i class="bi bi-box"></i>
+                            </div>
+                            {% endif %}
+                            <div>
+                                <strong>{{ product.name }}</strong>
+                                <br><small class="text-muted">{{ product.get_unit_type_display }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ product.category.name }}</td>
+                    <td>₹{{ product.price }}</td>
+                    <td>
+                        {% if product.stock <= 10 and product.stock > 0 %}
+                        <span class="badge bg-warning">{{ product.stock }}</span>
+                        {% elif product.stock == 0 %}
+                        <span class="badge bg-danger">Out of Stock</span>
+                        {% else %}
+                        <span class="badge bg-success">{{ product.stock }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-{{ product.is_active|yesno:"success,secondary" }}">
+                            {{ product.is_active|yesno:"Active,Inactive" }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if product.is_featured %}
+                        <i class="bi bi-star-fill text-warning"></i>
+                        {% else %}
+                        <i class="bi bi-star text-muted"></i>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">No products found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Category Distribution Pie Chart
+const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+new Chart(categoryCtx, {
+    type: 'doughnut',
+    data: {
+        labels: {{ category_labels|safe }},
+        datasets: [{
+            data: {{ category_data|safe }},
+            backgroundColor: [
+                '#0d6efd', '#198754', '#ffc107', '#dc3545', 
+                '#6f42c1', '#0dcaf0', '#8C907E', '#fd7e14'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'right' }
+        }
+    }
+});
+
+// Most Ordered Products Bar Chart
+const mostOrderedCtx = document.getElementById('mostOrderedChart').getContext('2d');
+new Chart(mostOrderedCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ most_ordered_labels|safe }},
+        datasets: [{
+            label: 'Units Sold',
+            data: {{ most_ordered_data|safe }},
+            backgroundColor: '#8C907E'
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+</script>
+{% endblock %}

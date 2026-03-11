@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout - Ansh Traders{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="bg-light py-4">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'cart' %}">Cart</a></li>
+                <li class="breadcrumb-item active">Checkout</li>
+            </ol>
+        </nav>
+    </div>
+</section>
+
+<!-- Checkout Section -->
+<section class="py-5">
+    <div class="container">
+        <h1 class="mb-4">Checkout</h1>
+        
+        <form method="post" action="{% url 'place_order' %}">
+            {% csrf_token %}
+            <div class="row">
+                <!-- Billing Information -->
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0"><i class="fas fa-user me-2"></i>Contact Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Full Name *</label>
+                                    <input type="text" name="full_name" class="form-control" 
+                                           value="{{ user.get_full_name }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Phone Number *</label>
+                                    <input type="tel" name="phone" class="form-control" 
+                                           value="{{ user.phone|default:'' }}" required>
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label">Email Address *</label>
+                                    <input type="email" name="email" class="form-control" 
+                                           value="{{ user.email }}" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card mb-4">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0"><i class="fas fa-truck me-2"></i>Delivery Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Delivery Address *</label>
+                                <textarea name="delivery_address" class="form-control" rows="3" required>{{ user.address|default:'' }}</textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Select Delivery Location *</label>
+                                <select name="delivery_location" id="delivery_location" class="form-select" required onchange="updateDeliveryCharge()">
+                                    <option value="">-- Select Location --</option>
+                                    {% for location in delivery_locations %}
+                                    <option value="{{ location.id }}" data-charge="{{ location.delivery_charge }}">
+                                        {{ location.display_name }} - ₹{{ location.delivery_charge }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <small class="text-muted">Delivery charges vary based on your location</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0"><i class="fas fa-credit-card me-2"></i>Payment Method</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="radio" name="payment_method" 
+                                       id="cod" value="cod" checked>
+                                <label class="form-check-label" for="cod">
+                                    <strong>Cash on Delivery</strong>
+                                    <p class="text-muted mb-0 small">Pay when you receive your order</p>
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="payment_method" 
+                                       id="razorpay" value="razorpay">
+                                <label class="form-check-label" for="razorpay">
+                                    <strong>Pay Online (Razorpay)</strong>
+                                    <p class="text-muted mb-0 small">Pay securely using UPI, Cards, or Net Banking</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order Summary -->
+                <div class="col-lg-4">
+                    <div class="card sticky-top" style="top: 20px;">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">Order Summary</h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Cart Items -->
+                            {% for item in cart_items %}
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="small">{{ item.product.name }} ({{ item.quantity }} {{ item.product.get_unit_type_display }})</span>
+                                <span class="small">₹{{ item.total_price }}</span>
+                            </div>
+                            {% endfor %}
+                            
+                            <hr>
+                            
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Subtotal:</span>
+                                <span>₹{{ cart.total_price }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Delivery Charge:</span>
+                                <span id="delivery_charge_display">₹0</span>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="fw-bold fs-5">Total:</span>
+                                <span class="fw-bold fs-5 text-primary" id="total_price_display">₹{{ cart.total_price }}</span>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary w-100 btn-lg">
+                                Place Order<i class="fas fa-arrow-right ms-2"></i>
+                            </button>
+                            
+                            <p class="small text-muted text-center mt-2 mb-0">
+                                <i class="fas fa-shield-alt me-1"></i>Secure checkout
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+{% block extra_js %}
+<script>
+    const subtotal = parseFloat("{{ cart.total_price }}");
+    
+    function updateDeliveryCharge() {
+        const locationSelect = document.getElementById('delivery_location');
+        const selectedOption = locationSelect.options[locationSelect.selectedIndex];
+        const deliveryCharge = parseFloat(selectedOption.getAttribute('data-charge')) || 0;
+        
+        document.getElementById('delivery_charge_display').textContent = '₹' + deliveryCharge;
+        const total = subtotal + deliveryCharge;
+        document.getElementById('total_price_display').textContent = '₹' + total.toFixed(2);
+    }
+</script>
+{% endblock %}
+{% endblock %}

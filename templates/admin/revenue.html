@@ -1,0 +1,180 @@
+{% extends "admin/admin_base.html" %}
+{% load static %}
+
+{% block title %}Revenue Analytics{% endblock %}
+{% block page_title %}Revenue Analytics{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon revenue">
+                <i class="bi bi-currency-rupee"></i>
+            </div>
+            <div class="stat-value">₹{{ total_revenue|floatformat:0 }}</div>
+            <div class="stat-label">Total Revenue</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon orders">
+                <i class="bi bi-calendar-week"></i>
+            </div>
+            <div class="stat-value">₹{{ revenue_last_7_days|floatformat:0 }}</div>
+            <div class="stat-label">Last 7 Days</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon products">
+                <i class="bi bi-calendar-month"></i>
+            </div>
+            <div class="stat-value">₹{{ revenue_last_30_days|floatformat:0 }}</div>
+            <div class="stat-label">Last 30 Days</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon customers">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <div class="stat-value">₹{{ avg_order_value|floatformat:0|default:"0" }}</div>
+            <div class="stat-label">Avg Order Value</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-12">
+        <div class="chart-card">
+            <h5><i class="bi bi-graph-up me-2"></i>Revenue Trend (Last 7 Days)</h5>
+            <canvas id="dailyRevenueChart" height="100"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="chart-card">
+            <h5><i class="bi bi-bar-chart me-2"></i>Monthly Revenue</h5>
+            <canvas id="monthlyRevenueChart" height="200"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="chart-card">
+            <h5><i class="bi bi-bar-chart-line me-2"></i>Yearly Revenue</h5>
+            <canvas id="yearlyRevenueChart" height="200"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Revenue by Payment Method -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="chart-card">
+            <h5><i class="bi bi-credit-card me-2"></i>Revenue by Payment Method</h5>
+            <canvas id="paymentChart" height="200"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Daily Revenue Line Chart
+const dailyCtx = document.getElementById('dailyRevenueChart').getContext('2d');
+new Chart(dailyCtx, {
+    type: 'line',
+    data: {
+        labels: {{ daily_labels|safe }},
+        datasets: [{
+            label: 'Revenue (₹)',
+            data: {{ daily_data|safe }},
+            borderColor: '#198754',
+            backgroundColor: 'rgba(25, 135, 84, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: { 
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return '₹' + value;
+                    }
+                }
+            }
+        },
+        plugins: {
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        return 'Revenue: ₹' + context.parsed.y;
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Monthly Revenue Bar Chart
+const monthlyCtx = document.getElementById('monthlyRevenueChart').getContext('2d');
+new Chart(monthlyCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ monthly_labels|safe }},
+        datasets: [{
+            label: 'Revenue (₹)',
+            data: {{ monthly_data|safe }},
+            backgroundColor: '#0d6efd'
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: { 
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return '₹' + value;
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Yearly Revenue Bar Chart
+const yearlyCtx = document.getElementById('yearlyRevenueChart').getContext('2d');
+new Chart(yearlyCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ yearly_labels|safe }},
+        datasets: [{
+            label: 'Revenue (₹)',
+            data: {{ yearly_data|safe }},
+            backgroundColor: '#8C907E'
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: { 
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return '₹' + value;
+                    }
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

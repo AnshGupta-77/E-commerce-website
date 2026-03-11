@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ansh Traders - Premium Construction Materials{% endblock %}
+
+{% block content %}
+<!-- Hero Section - Dynamic with SiteSettings -->
+{% if site_settings.banner_video and site_settings.show_video %}
+<section class="position-relative" style="background-color: #F1F1F0;">
+    <video autoplay muted loop playsinline class="w-100" style="height: 500px; object-fit: cover;">
+        <source src="{{ site_settings.banner_video.url }}" type="video/mp4">
+    </video>
+    <div class="position-absolute top-0 start-0 end-0 bottom-0 d-flex align-items-center" style="background: rgba(0,0,0,0.4);">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 text-white text-center text-lg-start">
+                    <h6 class="text-uppercase mb-3" style="letter-spacing: 3px; color: #8C907E;">Welcome to Ansh Traders</h6>
+                    <h1 class="display-4 mb-4">{{ site_settings.banner_title }}</h1>
+                    <p class="lead mb-4">{{ site_settings.banner_subtitle }}</p>
+                    <div class="d-flex gap-3 justify-content-center justify-content-lg-start">
+                        <a href="{% url 'product_list' %}" class="btn btn-light">Shop Now</a>
+                        <a href="{% url 'category_products' 'cement' %}" class="btn btn-outline-light">View Categories</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% elif site_settings.banner_image %}
+<section class="position-relative" style="background: url('{{ site_settings.banner_image.url }}') center/cover no-repeat; min-height: 500px;">
+    <div class="position-absolute top-0 start-0 end-0 bottom-0 d-flex align-items-center" style="background: rgba(0,0,0,0.4);">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 text-white text-center text-lg-start">
+                    <h6 class="text-uppercase mb-3" style="letter-spacing: 3px; color: #8C907E;">Welcome to Ansh Traders</h6>
+                    <h1 class="display-4 mb-4">{{ site_settings.banner_title }}</h1>
+                    <p class="lead mb-4">{{ site_settings.banner_subtitle }}</p>
+                    <div class="d-flex gap-3 justify-content-center justify-content-lg-start">
+                        <a href="{% url 'product_list' %}" class="btn btn-light">Shop Now</a>
+                        <a href="{% url 'category_products' 'cement' %}" class="btn btn-outline-light">View Categories</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% else %}
+<!-- Hero Section - Default -->
+<section class="py-5" style="background-color: #F1F1F0;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 text-center text-lg-start mb-4 mb-lg-0">
+                <h6 class="text-uppercase" style="letter-spacing: 3px; color: #8C907E;">Welcome to Ansh Traders</h6>
+                <h1 class="display-4 mb-4">{{ site_settings.banner_title|default:"Premium Construction Materials" }}</h1>
+                <p class="lead mb-4" style="color: #8f8f8f;">{{ site_settings.banner_subtitle|default:"High-quality cement, steel, sand, and gravel at competitive prices." }}</p>
+                <div class="d-flex gap-3 justify-content-center justify-content-lg-start">
+                    <a href="{% url 'product_list' %}" class="btn btn-dark">Shop Now</a>
+                    <a href="{% url 'category_products' 'cement' %}" class="btn btn-outline-dark">View Categories</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="row g-4">
+                    <div class="col-6">
+                        <div class="text-center">
+                            <i class="bi bi-truck fs-1 mb-3" style="color: #8C907E;"></i>
+                            <h6 class="text-uppercase">Fast Delivery</h6>
+                            <p class="small mb-0">Same day delivery available</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-center">
+                            <i class="bi bi-award fs-1 mb-3" style="color: #8C907E;"></i>
+                            <h6 class="text-uppercase">Premium Quality</h6>
+                            <p class="small mb-0">Certified materials only</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-center">
+                            <i class="bi bi-tags fs-1 mb-3" style="color: #8C907E;"></i>
+                            <h6 class="text-uppercase">Best Prices</h6>
+                            <p class="small mb-0">Competitive market rates</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-center">
+                            <i class="bi bi-headset fs-1 mb-3" style="color: #8C907E;"></i>
+                            <h6 class="text-uppercase">24/7 Support</h6>
+                            <p class="small mb-0">Always here to help</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Categories Section - Kaira Style -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="section-title">Shop by Category</h2>
+        <div class="row g-4">
+            {% for category in categories %}
+            <div class="col-md-4 col-lg-2">
+                <a href="{% url 'category_products' category.slug %}" class="text-decoration-none">
+                    <div class="image-hover position-relative">
+                        {% if category.image %}
+                        <img src="{{ category.image.url }}" alt="{{ category.name }}" class="img-fluid w-100" style="height: 250px; object-fit: cover;">
+                        {% else %}
+                        <div class="bg-light d-flex align-items-center justify-content-center" style="height: 250px;">
+                            <i class="bi bi-box fs-1" style="color: #8C907E;"></i>
+                        </div>
+                        {% endif %}
+                        <div class="position-absolute bottom-0 start-0 end-0 p-3" style="background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);">
+                            <h6 class="text-white text-uppercase mb-0" style="letter-spacing: 1px;">{{ category.name }}</h6>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p class="text-muted">No categories available.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products - Kaira Style -->
+{% if featured_products %}
+<section class="py-5" style="background-color: #F1F1F0;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <h2 class="mb-0">Featured Products</h2>
+            <a href="{% url 'product_list' %}" class="text-uppercase text-decoration-none" style="font-size: 0.85rem; letter-spacing: 1px;">View All <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for product in featured_products %}
+            <div class="col-md-6 col-lg-3">
+                <div class="card product-card h-100 bg-white">
+                    <div class="image-hover">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="card-img-top" style="height: 300px; object-fit: cover;">
+                        {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 300px;">
+                            <i class="bi bi-box fs-1" style="color: #8C907E;"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <span class="unit-badge">{{ product.get_unit_type_display }}</span>
+                        <h5 class="card-title mt-2">{{ product.name }}</h5>
+                        <p class="card-text small" style="color: #8f8f8f;">{{ product.description|truncatewords:12 }}</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <span class="price-tag">₹{{ product.price }}</span>
+                            <a href="{% url 'product_detail' product.slug %}" class="btn btn-sm btn-outline-dark">View</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- New Arrivals - Kaira Style -->
+{% if new_arrivals %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <h2 class="mb-0">New Arrivals</h2>
+            <a href="{% url 'product_list' %}" class="text-uppercase text-decoration-none" style="font-size: 0.85rem; letter-spacing: 1px;">View All <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for product in new_arrivals %}
+            <div class="col-md-6 col-lg-3">
+                <div class="card product-card h-100 bg-white">
+                    <div class="image-hover">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="card-img-top" style="height: 300px; object-fit: cover;">
+                        {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 300px;">
+                            <i class="bi bi-box fs-1" style="color: #8C907E;"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <span class="unit-badge">{{ product.get_unit_type_display }}</span>
+                        <h5 class="card-title mt-2">{{ product.name }}</h5>
+                        <p class="card-text small" style="color: #8f8f8f;">{{ product.description|truncatewords:12 }}</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <span class="price-tag">₹{{ product.price }}</span>
+                            <a href="{% url 'product_detail' product.slug %}" class="btn btn-sm btn-outline-dark">View</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Features Section - Kaira Style -->
+<section class="py-5" style="background-color: #F1F1F0;">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <i class="bi bi-truck fs-1 mb-3" style="color: #8C907E;"></i>
+                <h6 class="text-uppercase">Fast Delivery</h6>
+                <p class="small" style="color: #8f8f8f;">Quick and reliable delivery to your construction site</p>
+            </div>
+            <div class="col-md-3">
+                <i class="bi bi-shield-check fs-1 mb-3" style="color: #8C907E;"></i>
+                <h6 class="text-uppercase">Quality Assurance</h6>
+                <p class="small" style="color: #8f8f8f;">All products are certified and tested</p>
+            </div>
+            <div class="col-md-3">
+                <i class="bi bi-percent fs-1 mb-3" style="color: #8C907E;"></i>
+                <h6 class="text-uppercase">Bulk Discounts</h6>
+                <p class="small" style="color: #8f8f8f;">Special pricing for large quantity orders</p>
+            </div>
+            <div class="col-md-3">
+                <i class="bi bi-headset fs-1 mb-3" style="color: #8C907E;"></i>
+                <h6 class="text-uppercase">24/7 Support</h6>
+                <p class="small" style="color: #8f8f8f;">Round the clock customer service</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section - Kaira Style -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h2 class="mb-3">Need Construction Materials in Bulk?</h2>
+                <p class="mb-4" style="color: #8f8f8f;">Contact us for special wholesale pricing and delivery arrangements for large construction projects.</p>
+                <a href="tel:+919876543210" class="btn btn-dark"><i class="bi bi-telephone me-2"></i>Call Now</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

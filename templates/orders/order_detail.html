@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Order {{ order.order_number }} - Ansh Traders{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'my_orders' %}">My Orders</a></li>
+                <li class="breadcrumb-item active">{{ order.order_number }}</li>
+            </ol>
+        </nav>
+        
+        <div class="row">
+            <!-- Order Info -->
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Order #{{ order.order_number }}</h5>
+                        <span class="order-status status-{{ order.status }}">{{ order.get_status_display }}</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Order Date</h6>
+                                <p>{{ order.created_at|date:"F d, Y" }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Order Status</h6>
+                                <p>{{ order.get_status_display }}</p>
+                            </div>
+                        </div>
+                        
+                        <h6 class="mb-3">Order Items</h6>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Unit Price</th>
+                                        <th>Quantity</th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in order_items %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ item.product.name }}</strong>
+                                            <br><small class="text-muted">{{ item.product.get_unit_type_display }}</small>
+                                        </td>
+                                        <td>₹{{ item.price }}</td>
+                                        <td>{{ item.quantity }} {{ item.product.get_unit_type_display }}</td>
+                                        <td class="text-end">₹{{ item.total_price }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="3" class="text-end">Subtotal:</td>
+                                        <td class="text-end">₹{{ order.subtotal }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" class="text-end">Delivery Charge:</td>
+                                        <td class="text-end">₹{{ order.delivery_charge }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" class="text-end fw-bold">Total:</td>
+                                        <td class="text-end fw-bold fs-5">₹{{ order.total_price }}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Delivery Information -->
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0"><i class="fas fa-truck me-2"></i>Delivery Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Delivery Address</h6>
+                                <p>{{ order.delivery_address }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Location</h6>
+                                <p>{{ order.delivery_location.display_name|default:"N/A" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Order Summary -->
+            <div class="col-lg-4">
+                <div class="card mb-4">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Order Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal:</span>
+                            <span>₹{{ order.subtotal }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Delivery:</span>
+                            <span>₹{{ order.delivery_charge }}</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="fw-bold">Total:</span>
+                            <span class="fw-bold fs-5 text-primary">₹{{ order.total_price }}</span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="text-muted">Payment Method:</span>
+                            <span class="float-end">{% if order.payment_method == 'cod' %}Cash on Delivery{% else %}Online Payment{% endif %}</span>
+                        </div>
+                        <div>
+                            <span class="text-muted">Payment Status:</span>
+                            <span class="float-end badge {% if order.payment_status == 'paid' %}bg-success{% else %}bg-warning{% endif %}">
+                                {{ order.get_payment_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                {% if order.status == 'pending' or order.status == 'confirmed' %}
+                <div class="card">
+                    <div class="card-body">
+                        <a href="{% url 'cancel_order' order.id %}" class="btn btn-outline-danger w-100" onclick="return confirm('Are you sure you want to cancel this order?')">
+                            <i class="fas fa-times me-2"></i>Cancel Order
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,472 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>{% block title %}Ansh Traders - Construction Materials{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Premium quality construction materials - Cement, Loha, Sariya, Reta, Gitti delivered to your doorstep.{% endblock %}">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <!-- Google Fonts - Kaira Style -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS - Kaira Style -->
+    <style>
+        :root {
+            --heading-font: "Marcellus", Roboto, sans-serif;
+            --heading-font-weight: 400;
+            --heading-color: #111;
+            --heading-line-height: 1.24;
+            --bs-body-font-family: "Jost", Roboto, sans-serif;
+            --bs-body-font-size: 16px;
+            --bs-body-font-weight: 400;
+            --bs-body-line-height: 1.6;
+            --bs-body-color: #8f8f8f;
+            --bs-primary: #8C907E;
+            --bs-secondary: #6c757d;
+            --bs-black: #111;
+            --bs-light: #F1F1F0;
+            --bs-dark: #212529;
+            --accent-color: #8C907E;
+        }
+        
+        body {
+            font-family: var(--bs-body-font-family);
+            font-size: var(--bs-body-font-size);
+            color: var(--bs-body-color);
+            letter-spacing: 0.03rem;
+            background-color: #fff;
+        }
+        
+        h1, h2, h3, h4, h5, h6,
+        .h1, .h2, .h3, .h4, .h5, .h6 {
+            font-family: var(--heading-font);
+            font-weight: var(--heading-font-weight);
+            color: var(--heading-color);
+            line-height: var(--heading-line-height);
+            letter-spacing: 1px;
+        }
+        
+        h1, .h1 { font-size: 3rem; }
+        h2, .h2 { font-size: 2.5rem; }
+        h3, .h3 { font-size: 2rem; }
+        h4, .h4 { font-size: 1.5rem; }
+        h5, .h5 { font-size: 1.25rem; }
+        h6, .h6 { font-size: 1rem; }
+        
+        a {
+            text-decoration: none;
+            color: var(--bs-black);
+        }
+        
+        a:hover {
+            color: var(--bs-primary);
+        }
+        
+        /* Navbar - Kaira Style */
+        .navbar {
+            background-color: #fff !important;
+            border-bottom: 1px solid #eee;
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-family: var(--heading-font);
+            font-size: 1.75rem;
+            color: var(--bs-black) !important;
+            font-weight: 400;
+        }
+        
+        .nav-link {
+            color: var(--bs-black) !important;
+            font-weight: 400;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            padding: 0.5rem 1rem !important;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--bs-primary) !important;
+        }
+        
+        .nav-link.active {
+            color: var(--bs-primary) !important;
+        }
+        
+        /* Buttons - Kaira Style */
+        .btn {
+            border-radius: 0;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            padding: 0.75rem 1.5rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--bs-primary);
+            border-color: var(--bs-primary);
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            background-color: #5e624e;
+            border-color: #5e624e;
+        }
+        
+        .btn-outline-primary {
+            border-color: var(--bs-primary);
+            color: var(--bs-primary);
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: var(--bs-primary);
+            border-color: var(--bs-primary);
+            color: #fff;
+        }
+        
+        .btn-dark {
+            background-color: var(--bs-black);
+            border-color: var(--bs-black);
+        }
+        
+        .btn-dark:hover {
+            background-color: #333;
+            border-color: #333;
+        }
+        
+        /* Dropdown - Kaira Style */
+        .dropdown-menu {
+            border-radius: 0;
+            border: none;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+        
+        .dropdown-item {
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+            padding: 0.5rem 1rem;
+        }
+        
+        .dropdown-item:hover {
+            background-color: var(--bs-light);
+            color: var(--bs-primary);
+        }
+        
+        /* Cards - Kaira Style */
+        .card {
+            border: none;
+            border-radius: 0;
+        }
+        
+        .product-card {
+            transition: all 0.3s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .product-card .card-img-top {
+            height: 300px;
+            object-fit: cover;
+        }
+        
+        /* Section Title */
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 2px;
+            background-color: var(--bs-primary);
+            margin: 1rem auto;
+        }
+        
+        /* Price Tag */
+        .price-tag {
+            color: var(--bs-primary);
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+        
+        /* Unit Badge */
+        .unit-badge {
+            background-color: var(--bs-light);
+            color: var(--bs-black);
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Cart Badge */
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--bs-primary);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+        
+        /* Footer */
+        .footer {
+            background-color: var(--bs-light);
+            padding: 4rem 0 2rem;
+        }
+        
+        .footer h5 {
+            margin-bottom: 1.5rem;
+        }
+        
+        .footer a {
+            color: var(--bs-body-color);
+            transition: color 0.3s ease;
+        }
+        
+        .footer a:hover {
+            color: var(--bs-primary);
+        }
+        
+        /* Form Controls */
+        .form-control, .form-select {
+            border-radius: 0;
+            border: 1px solid #ddd;
+            padding: 0.75rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--bs-primary);
+            box-shadow: none;
+        }
+        
+        /* Alerts */
+        .alert {
+            border-radius: 0;
+            border: none;
+        }
+        
+        /* Breadcrumb */
+        .breadcrumb {
+            background-color: transparent;
+            padding: 0;
+            font-size: 0.9rem;
+        }
+        
+        .breadcrumb-item a {
+            color: var(--bs-body-color);
+        }
+        
+        .breadcrumb-item.active {
+            color: var(--bs-primary);
+        }
+        
+        /* Order Status */
+        .order-status {
+            padding: 0.35rem 0.75rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-pending { background-color: #fff3cd; color: #856404; }
+        .status-confirmed { background-color: #d1ecf1; color: #0c5460; }
+        .status-shipped { background-color: #d4edda; color: #155724; }
+        .status-delivered { background-color: #d1edff; color: #004085; }
+        .status-cancelled { background-color: #f8d7da; color: #721c24; }
+        
+        /* Min Qty Badge */
+        .min-qty-badge {
+            background-color: transparent;
+            color: var(--bs-body-color);
+            border: 1px solid #ddd;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+        
+        /* Image Hover Effect */
+        .image-hover {
+            overflow: hidden;
+        }
+        
+        .image-hover img {
+            transition: transform 0.5s ease;
+        }
+        
+        .image-hover:hover img {
+            transform: scale(1.05);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1, .h1 { font-size: 2rem; }
+            h2, .h2 { font-size: 1.75rem; }
+            .navbar-brand { font-size: 1.25rem; }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation - Kaira Style -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                Ansh Traders
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{% url 'home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if '/products/' in request.path %}active{% endif %}" href="{% url 'product_list' %}">Shop</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            Categories
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'category_products' 'cement' %}">Cement</a></li>
+                            <li><a class="dropdown-item" href="{% url 'category_products' 'loha' %}">Loha</a></li>
+                            <li><a class="dropdown-item" href="{% url 'category_products' 'sariya' %}">Sariya</a></li>
+                            <li><a class="dropdown-item" href="{% url 'category_products' 'reta' %}">Reta (Sand)</a></li>
+                            <li><a class="dropdown-item" href="{% url 'category_products' 'gitti' %}">Gitti (Gravel)</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}#about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}#contact">Contact</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link position-relative" href="{% url 'cart' %}">
+                            <i class="bi bi-cart3 fs-5"></i>
+                            {% if cart_count > 0 %}
+                            <span class="cart-badge">{{ cart_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person fs-5"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'profile' %}">My Account</a></li>
+                            <li><a class="dropdown-item" href="{% url 'my_orders' %}">My Orders</a></li>
+                            {% if user.is_staff %}
+                            <li><a class="dropdown-item" href="/admin/">Admin Panel</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}">Logout</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">
+                            <i class="bi bi-person fs-5"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    {% block content %}{% endblock %}
+
+    <!-- Footer - Kaira Style -->
+    <footer class="footer mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <h5>Ansh Traders</h5>
+                    <p>Your trusted partner for premium construction materials. Quality products, reliable delivery, competitive prices.</p>
+                    <div class="social-links">
+                        <a href="#" class="me-3"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="me-3"><i class="bi bi-whatsapp"></i></a>
+                        <a href="#" class="me-3"><i class="bi bi-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4 mb-4">
+                    <h6>Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="{% url 'home' %}">Home</a></li>
+                        <li><a href="{% url 'product_list' %}">Shop</a></li>
+                        <li><a href="{% url 'cart' %}">Cart</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-4 mb-4">
+                    <h6>Categories</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="{% url 'category_products' 'cement' %}">Cement</a></li>
+                        <li><a href="{% url 'category_products' 'loha' %}">Loha & Sariya</a></li>
+                        <li><a href="{% url 'category_products' 'reta' %}">Reta & Gitti</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 col-md-4 mb-4">
+                    <h6>Contact Us</h6>
+                    <ul class="list-unstyled">
+                        <li><i class="bi bi-telephone me-2"></i>+91 98765 43210</li>
+                        <li><i class="bi bi-envelope me-2"></i>info@anshtraders.com</li>
+                        <li><i class="bi bi-geo-alt me-2"></i>Your City, India</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p class="mb-0">&copy; 2024 Ansh Traders. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

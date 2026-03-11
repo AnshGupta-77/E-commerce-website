@@ -1,0 +1,150 @@
+{% extends "admin/admin_base.html" %}
+{% load static %}
+
+{% block title %}Customers Analytics{% endblock %}
+{% block page_title %}Customers Analytics{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon customers">
+                <i class="bi bi-people"></i>
+            </div>
+            <div class="stat-value">{{ total_customers }}</div>
+            <div class="stat-label">Total Customers</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon orders">
+                <i class="bi bi-person-plus"></i>
+            </div>
+            <div class="stat-value">{{ new_customers_7_days }}</div>
+            <div class="stat-label">New (7 Days)</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon products">
+                <i class="bi bi-currency-rupee"></i>
+            </div>
+            <div class="stat-value">₹{{ avg_customer_value|floatformat:0 }}</div>
+            <div class="stat-label">Avg Order Value</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon revenue">
+                <i class="bi bi-graph-up"></i>
+            </div>
+            <div class="stat-value">{{ top_customers|length }}</div>
+            <div class="stat-label">Top Customers</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="chart-card">
+            <h5><i class="bi bi-graph-up me-2"></i>Customer Growth (Monthly)</h5>
+            <canvas id="customerGrowthChart" height="200"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="chart-card">
+            <h5><i class="bi bi-trophy me-2"></i>Top Customers by Revenue</h5>
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Total Spent</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for customer in top_customers %}
+                        {% if customer.total_spent %}
+                        <tr>
+                            <td>{{ customer.get_full_name|default:customer.username }}</td>
+                            <td><span class="badge bg-success">₹{{ customer.total_spent|floatformat:0 }}</span></td>
+                        </tr>
+                        {% endif %}
+                        {% empty %}
+                        <tr>
+                            <td colspan="2" class="text-center text-muted">No data available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- All Customers Table -->
+<div class="table-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5><i class="bi bi-people me-2"></i>All Customers</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Joined</th>
+                    <th>Orders</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in customers %}
+                <tr>
+                    <td>
+                        <strong>{{ customer.get_full_name|default:customer.username }}</strong>
+                    </td>
+                    <td>{{ customer.email }}</td>
+                    <td>{{ customer.phone|default:"N/A" }}</td>
+                    <td>{{ customer.date_joined|date:"M d, Y" }}</td>
+                    <td>{{ customer.order_set.count }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No customers found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Customer Growth Chart
+const growthCtx = document.getElementById('customerGrowthChart').getContext('2d');
+new Chart(growthCtx, {
+    type: 'line',
+    data: {
+        labels: {{ month_labels|safe }},
+        datasets: [{
+            label: 'New Customers',
+            data: {{ month_data|safe }},
+            borderColor: '#6f42c1',
+            backgroundColor: 'rgba(111, 66, 193, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+</script>
+{% endblock %}

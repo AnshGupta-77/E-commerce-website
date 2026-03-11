@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Customers - Admin{% endblock %}
+
+{% block content %}
+<!-- Admin Header -->
+<section class="py-4" style="background-color: #111;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2 class="text-white mb-0">Manage Customers</h2>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-light btn-sm">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Customers Table -->
+<section class="py-4">
+    <div class="container">
+        <div class="card border-0">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0">All Customers ({{ users|length }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Joined</th>
+                                <th>Orders</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>
+                                    <strong>{{ user.get_full_name|default:user.username }}</strong>
+                                    <br><small class="text-muted">@{{ user.username }}</small>
+                                </td>
+                                <td>{{ user.email }}</td>
+                                <td>{{ user.phone|default:"N/A" }}</td>
+                                <td>{{ user.date_joined|date:"M d, Y" }}</td>
+                                <td>{{ user.order_set.count }}</td>
+                                <td>
+                                    <a href="/admin/users/user/{{ user.id }}/change/" class="btn btn-sm btn-outline-dark">View</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4">No customers found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
